@@ -108,19 +108,15 @@ def score_website(crawl_result: dict) -> dict:
             elif status_code is None:
                 link_check_errors.append(link)
 
-    # No pages or incomplete link checks must not receive full points.
     if page_count == 0:
         link_points = 0
         link_status = "needs_review"
-
     elif confirmed_broken:
         link_points = 0
         link_status = "fail"
-
     elif link_check_errors:
         link_points = 0
         link_status = "needs_review"
-
     else:
         link_points = WEIGHTS["broken_links"]
         link_status = "pass"
@@ -170,7 +166,7 @@ def score_website(crawl_result: dict) -> dict:
         },
     )
 
-    # 4. Image alt-text coverage: 15 points
+    # 4. Image alt-attribute coverage: 15 points
     total_images = sum(
         page.get("images", {}).get("total_images", 0)
         for page in pages
@@ -181,19 +177,43 @@ def score_website(crawl_result: dict) -> dict:
         for page in pages
     )
 
+    images_with_alt_attribute = sum(
+        page.get("images", {}).get(
+            "images_with_alt_attribute",
+            page.get("images", {}).get("images_with_alt", 0),
+        )
+        for page in pages
+    )
+
+    images_without_alt = sum(
+        page.get("images", {}).get("images_without_alt", 0)
+        for page in pages
+    )
+
+    images_with_empty_alt = sum(
+        page.get("images", {}).get("images_with_empty_alt", 0)
+        for page in pages
+    )
+
     if total_images == 0:
         image_coverage = 100.0
         image_points = WEIGHTS["images"] if page_count else 0
         image_status = "pass" if page_count else "needs_review"
 
     else:
-        image_coverage = (images_with_alt / total_images) * 100
+        image_coverage = (
+            images_with_alt_attribute / total_images
+        ) * 100
+
         image_points = (
-            WEIGHTS["images"] * images_with_alt / total_images
+            WEIGHTS["images"]
+            * images_with_alt_attribute
+            / total_images
         )
+
         image_status = (
             "pass"
-            if images_with_alt == total_images
+            if images_without_alt == 0
             else "fail"
         )
 
@@ -203,7 +223,10 @@ def score_website(crawl_result: dict) -> dict:
         image_status,
         {
             "total_images": total_images,
-            "images_with_alt": images_with_alt,
+            "images_with_descriptive_alt": images_with_alt,
+            "images_with_alt_attribute": images_with_alt_attribute,
+            "images_without_alt_attribute": images_without_alt,
+            "images_with_empty_alt": images_with_empty_alt,
             "coverage_percentage": round(image_coverage, 2),
         },
     )

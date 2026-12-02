@@ -1,8 +1,9 @@
 
-import streamlit as st
-import requests
-import pandas as pd
+import html
 
+import pandas as pd
+import requests
+import streamlit as st
 
 # --------------------------------------------------
 # PAGE CONFIGURATION
@@ -343,11 +344,12 @@ if audit:
     if recommendations:
 
         for index, recommendation in enumerate(recommendations, start=1):
+            safe_recommendation = html.escape(str(recommendation))
             st.markdown(
                 f"""
                 <div class="recommendation">
                     <strong>Priority {index}</strong><br>
-                    {recommendation}
+                    {safe_recommendation}
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -447,19 +449,35 @@ if audit:
                 f"**Total images:** {images.get('total_images', 0)}"
             )
             st.write(
-                f"**Images with alt:** {images.get('images_with_alt', 0)}"
+                f"**Images with descriptive alt:** "
+                f"{images.get('images_with_alt', 0)}"
             )
             st.write(
-                f"**Images without alt:** "
+                f"**Images with alt attribute:** "
+                f"{images.get('images_with_alt_attribute', 0)}"
+            )
+            st.write(
+                f"**Images missing alt attribute:** "
                 f"{images.get('images_without_alt', 0)}"
             )
             st.write(
-                f"**Alt coverage:** "
+                f"**Images with empty alt (`alt=''`):** "
+                f"{images.get('images_with_empty_alt', 0)}"
+            )
+            st.write(
+                f"**Alt attribute coverage:** "
                 f"{images.get('coverage_percentage', 0)}%"
             )
 
+            if images.get("images_with_empty_alt", 0) > 0:
+                st.info(
+                    "Empty alt attributes may be intentional for decorative "
+                    "images. Review whether these images are decorative."
+                )
+
             for issue in images.get("issues", []):
                 st.warning(issue)
+
 
         with st.expander("Structured Data Analysis"):
 

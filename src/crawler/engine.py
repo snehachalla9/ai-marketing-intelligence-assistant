@@ -22,11 +22,11 @@ async def crawl_website(
 
     # Validate maximum number of pages
     if not isinstance(max_pages, int) or isinstance(max_pages, bool):
-       raise TypeError("max_pages must be an integer.")
+        raise TypeError("max_pages must be an integer.")
 
     if max_pages < 1:
-        raise TypeError("max_pages must be an integer.")
-        
+        raise TypeError("max_pages must be an integer greater than zero.")
+
     # Normalize starting URL
     normalized_start = normalize_url(start_url)
 
@@ -38,6 +38,9 @@ async def crawl_website(
     # Initialize BFS crawler
     queue = deque([normalized_start])
     discovered = {normalized_start}
+
+    # Track final URLs after redirects to prevent duplicate pages
+    crawled_urls = set()
 
     pages = []
     errors = []
@@ -66,12 +69,22 @@ async def crawl_website(
             })
             continue
 
+        # Normalize the final URL after redirects
+        final_url = normalize_url(page_data["url"])
+
+        # Skip pages that have already been crawled through another URL
+        if final_url in crawled_urls:
+            continue
+
+        crawled_urls.add(final_url)
+        discovered.add(final_url)
+
         html = page_data["html"]
 
         # Extract internal links
         internal_links = extract_internal_links(
             html,
-            page_data["url"],
+            final_url,
         )
 
         # Check internal links for broken responses
@@ -96,7 +109,7 @@ async def crawl_website(
 
         # Store page analysis results
         pages.append({
-            "url": page_data["url"],
+            "url": final_url,
             "status_code": page_data["status_code"],
             "content_type": page_data["content_type"],
             "html": html,

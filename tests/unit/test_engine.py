@@ -185,3 +185,54 @@ async def test_crawl_returns_metadata(monkeypatch):
     assert result["pages"][0]["metadata"]["title"]["value"] == (
         "This is a sample SEO title for testing"
     )
+
+@pytest.mark.anyio
+async def test_crawl_does_not_fetch_redirected_page_twice(monkeypatch):
+    fetched_urls = []
+
+    async def fake_robots(url):
+        return None
+
+    def fake_is_allowed(parser, url):
+        return True
+
+    async def fake_fetch(url):
+        fetched_urls.append(url)
+
+        return {
+            "url": "https://example.com/in",
+            "status_code": 200,
+            "content_type": "text/html",
+            "html": """
+                <html>
+                    <head>
+                        <title>Example website SEO title</title>
+                        <meta name="description"
+                              content="A sufficiently long example description for testing.">
+                    </head>
+                    <body>
+                        <a href="https://example.com/in">Home</a>
+                    </body>
+                </html>
+            """,
+        }
+
+    monkeypatch.setattr(
+        "src.crawler.engine.get_robots_parser", fake_robots
+    )
+    monkeypatch.setattr(
+        "src.crawler.engine.is_allowed", fake_is_allowed
+    )
+    monkeypatch.setattr(
+        "src.crawler.engine.fetch_html", fake_fetch
+    )
+
+    result = await crawl_website(
+        "https://example.com/",
+        max_pages=5,
+    )
+
+    assert fetched_urls == ["https://example.com/"]
+    assert result["pages_crawled"] == 1
+    assert result["pages"][0]["url"] == "https://example.com/in"
+

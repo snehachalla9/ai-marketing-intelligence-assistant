@@ -4,13 +4,14 @@ from bs4 import BeautifulSoup
 
 def analyze_images(html: str) -> dict:
     """
-    Analyze image alt-text coverage on an HTML page.
+    Analyze image alt-attribute coverage.
 
-    Coverage is the percentage of images with non-empty alt text.
+    An image with alt="" is considered valid markup because
+    empty alt text is appropriate for decorative images.
+    Images without an alt attribute are counted as failures.
     """
 
     soup = BeautifulSoup(html, "html.parser")
-
     images = soup.find_all("img")
 
     total_images = len(images)
@@ -28,6 +29,10 @@ def analyze_images(html: str) -> dict:
         else:
             images_with_alt += 1
 
+    images_with_alt_attribute = (
+        total_images - images_without_alt
+    )
+
     if total_images == 0:
         coverage = 100.0
         status = "no_images"
@@ -35,23 +40,26 @@ def analyze_images(html: str) -> dict:
 
     else:
         coverage = round(
-            (images_with_alt / total_images) * 100,
+            (images_with_alt_attribute / total_images) * 100,
             2,
         )
 
-        if coverage == 100:
+        if images_without_alt == 0:
             status = "pass"
             issues = []
 
         else:
             status = "needs_improvement"
             issues = [
-                "Some images have missing or empty alt text."
-            ]
-
+    (
+        f"{images_without_alt} images are missing "
+        "the alt attribute."
+    )
+]
     return {
         "total_images": total_images,
         "images_with_alt": images_with_alt,
+        "images_with_alt_attribute": images_with_alt_attribute,
         "images_without_alt": images_without_alt,
         "images_with_empty_alt": images_with_empty_alt,
         "coverage_percentage": coverage,
