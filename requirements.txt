@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+httpx
+beautifulsoup4
+pydantic
+pydantic-settings
+streamlit
+python-dotenv
+groq
+pytest
+pytest-cov
+respx
+ruff
