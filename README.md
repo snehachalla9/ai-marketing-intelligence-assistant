@@ -1,38 +1,135 @@
 # AI Marketing Intelligence Assistant
 
-An AI-powered technical SEO auditing application that crawls websites, identifies SEO issues, calculates an overall SEO score, and generates actionable recommendations.
+**An AI-powered technical SEO auditing platform that crawls product websites, identifies SEO issues, calculates a deterministic SEO score, and generates actionable recommendations.**
 
-## 1. Features
+[![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/API-FastAPI-009688.svg)](https://fastapi.tiangolo.com/)
+[![Streamlit](https://img.shields.io/badge/Frontend-Streamlit-FF4B4B.svg)](https://streamlit.io/)
+[![Tests](https://img.shields.io/badge/Tests-84%20Passed-success.svg)](#testing)
 
-- Website URL validation and normalization.
-- Website crawling with a configurable page limit.
-- Robots.txt compliance.
-- Safe URL and redirect validation.
-- Page title and meta description analysis.
-- Broken internal link detection.
-- H1 heading analysis.
-- Image alt-text analysis.
-- Structured data detection.
-- Deterministic SEO scoring.
-- AI-powered recommendations using Groq.
-- Fallback recommendations when AI is unavailable.
-- FastAPI backend and Streamlit dashboard.
+**Repository:** https://github.com/snehachalla9/ai-marketing-intelligence-assistant
 
-## 2. Technology Stack
+---
+
+## 1. Project Overview
+
+Marketing teams need to understand whether their product websites are technically optimized for search engines. Manually checking every page for metadata, broken links, heading structure, image accessibility, and structured data can be time-consuming.
+
+The AI Marketing Intelligence Assistant automates this process.
+
+Users provide a website URL, and the application crawls a limited number of publicly accessible pages, extracts SEO signals, evaluates five technical SEO metrics, and produces an overall score with prioritized recommendations.
+
+The central engineering principle is:
+
+> **Python is responsible for crawling, measurement, and scoring. AI is used only to interpret findings and generate recommendations.**
+
+This separation ensures that reported metric values and the overall score are based on measurable results rather than AI-generated estimates.
+
+## 2. Key Features
+
+- **Website crawling:** Breadth-first crawling of internal pages with configurable page limits.
+- **SEO metadata analysis:** Extracts page titles and meta descriptions and evaluates their character lengths.
+- **Broken internal link detection:** Identifies internal links returning HTTP 4xx and 5xx responses and records their source pages.
+- **Heading analysis:** Evaluates H1 presence and heading structure.
+- **Image analysis:** Measures image alt-attribute coverage and identifies missing or empty attributes.
+- **Structured data analysis:** Detects JSON-LD structured data.
+- **Deterministic SEO scoring:** Calculates an overall score using Python-based metric results and configured weights.
+- **AI-powered recommendations:** Uses Groq to generate prioritized, actionable suggestions from audit findings.
+- **Fallback handling:** Preserves audit functionality when AI recommendations are unavailable.
+- **REST API:** Exposes the audit functionality through FastAPI with structured JSON responses.
+- **Interactive interface:** Provides a Streamlit frontend for submitting websites and reviewing audit results.
+- **Automated testing:** Includes unit and integration tests for important application behavior.
+
+## 3. Five SEO Metrics
+
+The application reports two mandatory metrics from the assignment and three additional metrics selected for their relevance to marketing teams.
+
+| Metric | What is measured | Business value |
+|---|---|---|
+| Title and Meta Description | Presence and character lengths of page titles and meta descriptions | Improves search-result presentation and relevance |
+| Broken Internal Links | Internal links returning HTTP 4xx or 5xx responses, with their source pages | Helps users and search crawlers navigate the website |
+| H1 Headings | H1 presence and heading structure | Improves content organization and page clarity |
+| Image Alt Attributes | Image alt-attribute coverage | Supports accessibility and provides image context |
+| Structured Data | Presence of JSON-LD structured data | Helps search engines interpret page information |
+
+### Measurement and thresholds
+
+- **Metadata:** Titles should contain 30–60 characters; meta descriptions should contain 70–160 characters.
+- **Broken links:** The target is zero confirmed broken internal links.
+- **H1 headings:** Evaluated using the application's heading-analysis rules.
+- **Image alt attributes:** Evaluated using alt-attribute coverage. Empty alt values are counted as present attributes because they may be appropriate for decorative images.
+- **Structured data:** Evaluated by detecting JSON-LD structured data.
+
+The additional metric thresholds and scoring rules are implemented in the analyzer and scoring modules.
+
+## 4. SEO Scoring Methodology
+
+The overall SEO score is calculated by Python using weighted metric scores.
+
+| Metric | Weight |
+|---|---:|
+| Title and Meta Description | 25 |
+| Broken Internal Links | 25 |
+| H1 Headings | 15 |
+| Image Alt Attributes | 15 |
+| Structured Data | 20 |
+| **Total** | **100** |
+
+Each analyzer produces measurable findings. The scoring module converts these findings into metric scores and combines them into the overall score.
+
+**Important design decision:** The LLM never calculates or modifies the metric values or overall score. This keeps the evaluation deterministic and makes the scoring logic independently testable.
+
+## 5. Crawling and Security
+
+Website crawling involves handling untrusted URLs and external HTTP responses. The crawler therefore incorporates safeguards to reduce unsafe or excessive requests.
+
+Implemented protections include:
+
+- Accepts HTTP and HTTPS URLs.
+- Rejects localhost, private, loopback, and link-local destinations.
+- Validates resolved public IP addresses.
+- Checks destinations again when following redirects.
+- Uses controlled manual redirects with a maximum redirect limit.
+- Applies request timeouts and response-size limits.
+- Restricts processing to HTML responses.
+- Respects robots.txt crawling rules.
+- Limits the default crawl to 10 pages.
+- Avoids repeatedly crawling redirected destination URLs.
+
+These controls help keep crawling bounded and reduce the risk of accessing unintended internal network resources.
+
+## 6. AI Integration
+
+Groq is used to generate short, prioritized recommendations based on the SEO findings.
+
+The application separates responsibilities:
+
+| Component | Responsibility |
+|---|---|
+| Python analyzers | Extract and measure SEO information |
+| Scoring module | Calculate metric scores and overall score |
+| Groq LLM | Generate prioritized recommendations |
+| Fallback logic | Provide recommendations when AI is unavailable |
+
+The application does not send raw HTML to the LLM for scoring. Recommendations are grounded in the findings supplied by the application.
+
+AI output is treated as advisory rather than authoritative. Recommendations must be checked against the actual audit findings.
+
+## 7. Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Python | Main programming language |
-| FastAPI | Backend REST API |
+| Python 3.10+ | Core application logic |
+| FastAPI | REST API |
 | Streamlit | User interface |
-| HTTPX | Asynchronous HTTP requests |
+| HTTPX | HTTP requests and website fetching |
 | BeautifulSoup | HTML parsing |
-| Pydantic | Request and response validation |
-| Groq API | AI-powered recommendations |
+| Groq | AI-powered recommendations |
 | Pytest | Automated testing |
+| Respx | HTTP mocking in tests |
 | Ruff | Code quality and linting |
 
-## 3. Project Structure
+## 8. Project Architecture
 
 ```text
 ai-marketing-intelligence-assistant/
@@ -40,11 +137,13 @@ ai-marketing-intelligence-assistant/
 ├── src/
 │   ├── api/
 │   │   └── routes.py
+│   │
 │   ├── crawler/
 │   │   ├── url_policy.py
 │   │   ├── fetcher.py
 │   │   ├── robots.py
 │   │   └── engine.py
+│   │
 │   ├── analyzers/
 │   │   ├── metadata.py
 │   │   ├── links.py
@@ -52,12 +151,16 @@ ai-marketing-intelligence-assistant/
 │   │   ├── headings.py
 │   │   ├── images.py
 │   │   └── structured_data.py
+│   │
 │   ├── scoring/
 │   │   └── score.py
+│   │
 │   ├── ai/
 │   │   └── recommendations.py
+│   │
 │   ├── models/
 │   │   └── schemas.py
+│   │
 │   ├── config.py
 │   └── main.py
 │
@@ -74,50 +177,87 @@ ai-marketing-intelligence-assistant/
 ├── AI_USAGE.md
 ├── requirements.txt
 ├── pyproject.toml
-├── .env.example
-└── .gitignore
+└── .env.example
 ```
 
-## 4. Installation
+### Audit workflow
 
-Clone the repository:
+```text
+User enters website URL
+          |
+          v
+     FastAPI API
+          |
+          v
+    URL validation
+          |
+          v
+   Website crawler
+          |
+          v
+    HTML extraction
+          |
+          v
+     SEO analyzers
+          |
+          v
+   Deterministic scoring
+          |
+          v
+  AI recommendations
+          |
+          v
+ Structured audit response
+          |
+          v
+    Streamlit results
+```
+
+## 9. Installation and Setup
+
+### Prerequisites
+
+- Python 3.10 or later
+- pip
+- Groq API key for AI-generated recommendations
+
+### Clone the repository
 
 ```bash
-git clone <your-github-repository-url>
+git clone https://github.com/snehachalla9/ai-marketing-intelligence-assistant.git
+
 cd ai-marketing-intelligence-assistant
 ```
 
-Create and activate a virtual environment:
+### Create a virtual environment
 
 ```bash
 python3 -m venv venv
+
 source venv/bin/activate
 ```
 
-Install dependencies:
+### Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## 5. Environment Configuration
+### Configure environment variables
 
-Create a `.env` file in the project root.
+Copy the example environment file:
 
-Configure your Groq API key and model using the variable names defined in `.env.example`.
-
-Example:
-
-```env
-GROQ_API_KEY=your_groq_api_key
-GROQ_MODEL=openai/gpt-oss-120b
+```bash
+cp .env.example .env
 ```
 
-Never commit your actual `.env` file or expose API keys publicly.
+Add your Groq API key to `.env` using the variable documented in `.env.example`.
 
-AI recommendations can use the application's fallback mechanism when AI is unavailable.
+Do not commit `.env` or expose API keys in the repository.
 
-## 6. Running the Application
+## 10. Running the Application
+
+The application uses a FastAPI backend and a Streamlit frontend.
 
 ### Start the FastAPI backend
 
@@ -125,117 +265,159 @@ AI recommendations can use the application's fallback mechanism when AI is unava
 uvicorn src.main:app --reload
 ```
 
-Backend:
+The API runs at:
 
-```text
-http://localhost:8000
-```
+`http://localhost:8000`
 
 API documentation:
 
-```text
-http://localhost:8000/docs
-```
+`http://localhost:8000/docs`
 
 Health check:
 
-```text
-http://localhost:8000/health
-```
+`http://localhost:8000/health`
 
 ### Start the Streamlit frontend
 
-Open another terminal:
+Open a second terminal:
 
 ```bash
 source venv/bin/activate
+
 streamlit run frontend/app.py
 ```
 
-Frontend:
+Open the local URL displayed by Streamlit, usually:
 
-```text
-http://localhost:8501
-```
+`http://localhost:8501`
 
-Enter a website URL in the dashboard and start the SEO audit.
+## 11. API Usage
 
-## 7. API Endpoint
+### Audit endpoint
 
-### POST /api/audit
+**POST** `/api/audit`
 
-Accepts a website URL and returns a structured SEO audit report.
+The endpoint accepts a website URL and returns a structured SEO audit response.
 
 Example request:
 
 ```json
 {
-  "url": "https://www.postman.com/"
+  "url": "https://stripe.com/",
+  "max_pages": 10
 }
 ```
 
-The response contains information such as:
+The response contains audit information, including the overall score, metric results, page-level findings, crawl information, and AI recommendations.
 
-- Website URL
-- Number of pages crawled
-- Internal link count
-- Broken link count
-- Overall SEO score
-- Individual metric scores
-- Page-level analysis
-- Crawl errors
-- AI recommendations
+The API also provides clear error responses for invalid requests and unsuccessful audit operations.
 
-### Other endpoints
+Interactive API documentation is available at `/docs`.
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/health` | Check backend health |
-| POST | `/api/audit` | Perform website SEO audit |
+## 12. Testing and Code Quality
 
-## 8. SEO Scoring
+Automated tests cover important application behavior, including:
 
-The application calculates the SEO score using Python-based deterministic logic.
-
-| Metric | Maximum Points |
-|---|---:|
-| Metadata | 25 |
-| Broken Links | 25 |
-| H1 Headings | 15 |
-| Image Alt Text | 15 |
-| Structured Data | 20 |
-| **Total** | **100** |
-
-The LLM does not calculate or modify SEO scores. It generates recommendations based on the audit findings.
-
-## 9. Automated Testing
+- URL validation and crawling.
+- HTML and SEO metadata extraction.
+- Internal link analysis.
+- Image alt-attribute analysis.
+- Heading and structured data analysis.
+- Scoring behavior.
+- Redirect handling and edge cases.
+- API behavior.
 
 Run the complete test suite:
-
-```bash
-pytest -v
-```
-
-Run tests with a concise summary:
 
 ```bash
 pytest -q
 ```
 
-Run lint checks:
+Latest verified test result:
 
-```bash
-ruff check src tests
+```text
+84 passed, 1 warning
 ```
 
-The project currently has 83 passing automated tests.
+Run Ruff:
 
-## 10. Architecture
+```bash
+ruff check src tests frontend
+```
 
-The application follows this workflow:
+Compile the frontend:
 
-1. User submits a website URL through the Streamlit dashboard.
-2. FastAPI validates the request.
-3. The crawler checks URL safety and robots.txt rules.
-4. The crawler fetches and extracts website information.
-5. SEO analyzers evaluate metadata, links, headings, images, and structured data
+```bash
+python -m py_compile frontend/app.py
+```
+
+The test suite uses mocked HTTP responses where appropriate, helping validate behavior without depending entirely on external websites.
+
+## 13. Sample Audit Results
+
+The application was tested against Stripe's website:
+
+**Website:** https://stripe.com/
+
+**Crawl configuration:** Maximum 10 pages.
+
+| Result | Value |
+|---|---:|
+| Pages crawled | 10 |
+| Internal link occurrences | 1,282 |
+| Confirmed broken links | 0 |
+| Overall SEO score | **79/100** |
+
+### Metric scores
+
+| Metric | Score |
+|---|---:|
+| Metadata | 16.25/25 |
+| Broken Links | 25/25 |
+| H1 Headings | 9/15 |
+| Image Alt Attributes | 14.85/15 |
+| Structured Data | 14/20 |
+
+The audit also identified metadata improvements, heading structure issues, image alt-attribute cases requiring review, and pages without detected JSON-LD.
+
+The 79/100 score represents one audit run with a 10-page crawl limit. Results may vary depending on website content, crawl scope, and external responses.
+
+More detailed findings and the audit interpretation are documented in [RESULTS.md](RESULTS.md).
+
+## 14. Engineering Decisions and AI Usage
+
+This project emphasizes engineering judgment and independent verification.
+
+- **DECISIONS.md:** Documents assumptions, ambiguous requirements, design choices, scoring decisions, and three decisions that could be revisited.
+- **AI_USAGE.md:** Documents the AI tools used, specific AI mistakes, how those mistakes were identified, manual verification, and possible improvements.
+
+The main design decision is to keep SEO measurement and scoring independent of the LLM. AI recommendations are useful only when grounded in actual application findings.
+
+## 15. Current Scope and Limitations
+
+The application is designed as a bounded technical SEO audit tool, not a complete SEO ranking platform.
+
+Current limitations include:
+
+- Crawling is limited to a configurable number of pages, with a default of 10.
+- Analysis is based on fetched HTML; JavaScript-rendered content may not be fully represented.
+- External websites may restrict crawling or return inconsistent responses.
+- Audit results represent the pages successfully crawled during a particular run.
+- Empty image alt attributes require contextual interpretation.
+- AI recommendations may need manual verification.
+
+These limitations are documented to make the audit results easier to interpret and to avoid presenting incomplete findings as definitive conclusions.
+
+## 16. Future Improvements
+
+Potential improvements include:
+
+- More advanced page-level recommendation prioritization.
+- Improved handling of inaccessible websites and incomplete crawls.
+- Additional tests for HTTP error responses and duplicate links.
+- Broader evaluation across different product websites.
+- More detailed reporting and historical audit comparisons.
+
+---
+
+**Built as an engineering assignment demonstrating web crawling, technical SEO analysis, deterministic scoring, API development, automated testing, and responsible AI integration.**
