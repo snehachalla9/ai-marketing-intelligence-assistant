@@ -4,103 +4,173 @@
 
 **Website:** https://stripe.com/
 
-**Why Stripe?**
-
-Stripe is a real-world financial technology platform with multiple publicly accessible pages. I selected it to evaluate the crawler against a practical product website containing metadata, internal navigation, headings, images, and structured data.
-
-The website provides a useful example for demonstrating technical SEO analysis across multiple pages.
+**Reason for selection:** Stripe is a real-world financial technology platform with multiple publicly accessible pages. It was selected to evaluate the crawler's ability to extract SEO information, inspect internal links, and identify technical SEO improvement opportunities.
 
 ## 2. Audit Configuration
 
-| Setting | Result |
-|---|---:|
-| Audit date | December 2, 2026 |
+| Configuration | Result |
+|---|---|
+| Website | https://stripe.com/ |
 | Maximum pages | 10 |
 | Pages successfully crawled | 10 |
 | Internal link occurrences | 1,282 |
-| Confirmed broken internal links | 0 |
+| Confirmed broken links | 0 |
 | Crawl errors | 0 |
 
-*Internal link occurrences represent links found across crawled pages, not necessarily unique URLs.*
+Internal link occurrences represent the links discovered across crawled pages. They should not be interpreted as the number of unique URLs checked.
 
-## 3. Overall SEO Score
+## 3. Overall SEO Performance
 
-<escape>**Overall SEO Score: 79/100**</escape>
+**Overall SEO Score: 79/100**
 
-| SEO Metric | Earned Score | Percentage |
-|---|---:|---:|
-| Title and Meta Description | 16.25/25 | 65.00% |
-| Broken Internal Links | 25/25 | 100.00% |
-| H1 Headings | 9/15 | 60.00% |
-| Image Alt Attributes | 14.85/15 | 99.01% |
-| Structured Data | 14/20 | 70.00% |
-| **Total** | **79/100** | |
+| SEO Metric | Earned Points | Maximum Points | Percentage | Status |
+|---|---:|---:|---:|---|
+| Metadata | 16.25 | 25 | 65.00% | Fail |
+| Broken Internal Links | 25 | 25 | 100.00% | Pass |
+| H1 Headings | 9 | 15 | 60.00% | Fail |
+| Image Alt Attributes | 14.85 | 15 | 99.01% | Fail |
+| Structured Data | 14 | 20 | 70.00% | Fail |
+| **Total** | **79.10** | **100** | | |
 
-The score is calculated by the Python scoring module using predefined weights. The earned metric points total 79.10 before rounding to 79.
+The final score is calculated by adding the earned points from all five metrics and rounding the result to the nearest integer.
 
-## 4. Key Findings
+\[
+16.25 + 25 + 9 + 14.85 + 14 = 79.10
+\]
 
+Therefore, the displayed overall score is **79/100**.
+
+The score is calculated using deterministic Python logic. Groq-generated recommendations do not modify the metric values or overall score.
+
+## 4. Key Audit Findings
+
+### Metadata
+
+- Earned 16.25 out of 25 points.
+- Metadata pass rate: 65%.
+- Some crawled pages did not meet the configured title and meta-description checks.
+- The homepage passed both configured length checks.
+
+### Broken Internal Links
+
+- Earned 25 out of 25 points.
 - No confirmed broken internal links were detected.
-- Some crawled pages need title or meta-description improvements.
-- Some pages do not meet the configured H1 heading requirement.
-- Image alt-attribute coverage was 99.01%.
-- Four images were missing the alt attribute.
-- Seventy-eight images had an empty `alt=""` attribute. This can be appropriate for decorative images, so these cases require contextual review rather than automatic classification as errors.
-- Three pages had no detected JSON-LD structured data.
+- No crawl errors were reported during this audit.
 
-## 5. Homepage Metadata Example
+### H1 Headings
 
-**Selected homepage:** https://stripe.com/in
+- Earned 9 out of 15 points.
+- 60% of crawled pages passed the configured H1 check.
+- Pages that did not pass require further heading-structure review.
 
-| Field | Value | Result |
-|---|---|---|
-| Title | Stripe \| Financial Infrastructure to Grow Your Revenue | Pass |
-| Title length | 54 characters | Pass |
-| Meta description | Stripe is a financial services platform that helps all types of businesses accept payments, build flexible billing models and manage money movement. | Pass |
-| Description length | 148 characters | Pass |
+### Image Alt Attributes
 
-The homepage passes the configured title and meta-description length checks.
+- Earned 14.85 out of 15 points.
+- Alt-attribute coverage: 99.01%.
+- Four images were identified as missing an alt attribute.
+- Seventy-eight images contained an empty alt attribute (`alt=""`).
+
+Empty alt attributes may be appropriate for decorative images. They should be reviewed in context rather than automatically treated as accessibility errors.
+
+The metric measures alt-attribute coverage, not the semantic quality of every alt value.
+
+### Structured Data
+
+- Earned 14 out of 20 points.
+- 70% of crawled pages passed the configured structured-data check.
+- Three pages were identified as lacking valid structured data according to the application's JSON-LD checks.
+
+The analyzer checks JSON-LD syntax and structure; it does not perform complete Schema.org validation.
+
+## 5. Homepage Metadata Analysis
+
+**Selected page:** https://stripe.com/in
+
+| Field | Audit Result |
+|---|---|
+| Title | Stripe \| Financial Infrastructure to Grow Your Revenue |
+| Title length | 54 characters |
+| Title status | Pass |
+| Meta description | Stripe is a financial services platform that helps all types of businesses accept payments, build flexible billing models and manage money movement. |
+| Description length | 148 characters |
+| Description status | Pass |
+
+The homepage passed the configured title and meta-description length checks.
+
+The application also provides separate homepage analysis sections for H1 headings, image alt attributes, structured data, and internal links.
 
 ## 6. Page-Level Analysis
 
-The application successfully crawled 10 pages and provided page-level information, including:
+The application successfully crawled 10 pages and provides a page-selection interface for inspecting individual audit results.
 
-- Page URL and metadata.
-- Title and description lengths and statuses.
+For each selected page, the application provides:
+
+- Page URL.
+- Title and title length.
+- Meta description and description length.
+- Metadata pass/fail status.
 - H1 heading analysis.
 - Image alt-attribute analysis.
 - Structured data analysis.
-- Internal link findings.
+- Internal link analysis.
 
-No crawl errors were reported during this audit run.
+The homepage details are documented in Section 5. The aggregate metric results in Section 4 represent all 10 crawled pages.
 
-## 7. AI-Generated Recommendations
+## 7. AI-Powered Recommendations
 
-The application successfully generated prioritized recommendations based on the audit findings.
+Groq successfully generated four prioritized recommendations from the audit findings.
 
-The recommendations focused on:
+**Priority 1 – Metadata**
 
-1. Improving page titles and meta descriptions where they do not meet the configured thresholds.
-2. Maintaining a single descriptive H1 and a logical heading hierarchy.
-3. Reviewing images with missing or empty alt attributes and adding meaningful descriptions where appropriate.
-4. Adding valid JSON-LD structured data to pages where it was not detected.
+Update page titles and meta descriptions to meet best-practice length and uniqueness criteria, aiming to improve the metadata score.
 
-AI recommendations are advisory. They are not used to calculate the metric values or overall SEO score. Recommendations must also be checked against the actual findings; for example, empty alt attributes may be intentional for decorative images.
+**Priority 2 – Heading Structure**
+
+Ensure every page has exactly one descriptive H1 and a logical heading hierarchy from H2 to H6.
+
+**Priority 3 – Image Alt Attributes**
+
+The AI recommended adding meaningful alt text to the 78 images with empty alt attributes and checking the four images missing the attribute.
+
+**Manual review:** Empty alt attributes can be intentional for decorative images. Therefore, this recommendation should not be applied blindly. Each image needs contextual evaluation.
+
+**Priority 4 – Structured Data**
+
+Add or correct JSON-LD markup on the three pages where valid structured data was not detected by the application.
+
+### Human Verification of AI Output
+
+The generated recommendations were compared against the measured audit findings.
+
+One limitation identified was the recommendation to add meaningful alt text to all images with empty alt attributes. This may be inappropriate for decorative images.
+
+This demonstrates why AI-generated recommendations should be treated as suggestions and reviewed against actual page content.
+
+The LLM generates recommendations separately from the deterministic Python scoring process.
 
 ## 8. Conclusion
 
-This audit demonstrates that the application can crawl a real product website, extract technical SEO information, identify issues, calculate a deterministic score, and generate AI-powered recommendations.
+The audit demonstrated that the AI Marketing Intelligence Assistant can:
 
-Stripe achieved an overall score of **79/100** in this 10-page audit. The results show no confirmed broken internal links, while highlighting opportunities to improve metadata, heading structure, and structured data.
+- Crawl a real website and extract SEO information.
+- Analyze metadata, internal links, H1 headings, image alt attributes, and JSON-LD structured data.
+- Calculate a deterministic SEO score using predefined metric weights.
+- Present page-level audit information.
+- Generate prioritized AI-powered recommendations.
 
-Image alt-attribute coverage was high, although four images were missing the attribute and empty values require contextual review.
+The Stripe audit achieved an overall score of **79/100**.
 
-## 9. Scope and Limitations
+The main improvement opportunities identified were metadata, heading structure, and structured data. Image alt-attribute coverage was 99.01%, although four missing attributes and 78 empty values require contextual review.
 
-- The audit covers a maximum of 10 pages, not the entire Stripe website.
-- The crawler analyzes fetched HTML and may not capture content rendered only through JavaScript.
-- Results may vary across runs as website content, redirects, and crawl paths change.
-- Empty image alt attributes require human judgment to determine whether they are appropriate.
-- Detecting valid JSON-LD syntax does not constitute complete Schema.org or search-engine rich-result validation.
+The application separates objective SEO measurement and scoring from AI-generated recommendations, allowing the audit results to remain independent of the external LLM service.
 
-**Interpretation:** This report represents one audit run and should be treated as a technical SEO snapshot, not a complete measure of search ranking performance.
+## 9. Limitations
+
+- The audit is limited to a maximum of 10 pages and does not represent the entire website.
+- The crawler uses HTTP responses and HTML parsing; JavaScript-rendered content may not be detected.
+- Results may vary between audit runs because website content and crawl paths can change.
+- Empty alt attributes require contextual review to determine whether they are appropriate for decorative images.
+- JSON-LD checks do not represent complete Schema.org validation.
+- AI recommendations may require manual verification before implementation.
+
+**Evaluation note:** These results represent one audit run of Stripe with a maximum crawl depth of 10 pages. They should not be interpreted as a complete SEO assessment of the entire website.

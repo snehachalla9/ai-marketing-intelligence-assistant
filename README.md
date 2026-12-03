@@ -29,7 +29,7 @@ This separation ensures that reported metric values and the overall score are ba
 
 - **Website crawling:** Breadth-first crawling of internal pages with configurable page limits.
 - **SEO metadata analysis:** Extracts page titles and meta descriptions and evaluates their character lengths.
-- **Broken internal link detection:** Identifies internal links returning HTTP 4xx and 5xx responses and records their source pages.
+- **Broken internal link detection:** Identifies internal links returning HTTP 4xx and 5xx responses, as well as redirects explicitly identified as failed, and records their source pages.
 - **Heading analysis:** Evaluates H1 presence and heading structure.
 - **Image analysis:** Measures image alt-attribute coverage and identifies missing or empty attributes.
 - **Structured data analysis:** Detects JSON-LD structured data.
@@ -47,7 +47,7 @@ The application reports two mandatory metrics from the assignment and three addi
 | Metric | What is measured | Business value |
 |---|---|---|
 | Title and Meta Description | Presence and character lengths of page titles and meta descriptions | Improves search-result presentation and relevance |
-| Broken Internal Links | Internal links returning HTTP 4xx or 5xx responses, with their source pages | Helps users and search crawlers navigate the website |
+| Broken Internal Links | Internal links returning HTTP 4xx/5xx responses or explicitly failed redirects, with their source pages | Helps users and search crawlers navigate the website |
 | H1 Headings | H1 presence and heading structure | Improves content organization and page clarity |
 | Image Alt Attributes | Image alt-attribute coverage | Supports accessibility and provides image context |
 | Structured Data | Presence of JSON-LD structured data | Helps search engines interpret page information |
@@ -55,9 +55,9 @@ The application reports two mandatory metrics from the assignment and three addi
 ### Measurement and thresholds
 
 - **Metadata:** Titles should contain 30–60 characters; meta descriptions should contain 70–160 characters.
-- **Broken links:** The target is zero confirmed broken internal links.
+- **Broken links:** The target is zero confirmed broken internal links. Failed redirects explicitly marked as broken are also treated as confirmed failures. Network and DNS errors are reported separately for review.
 - **H1 headings:** Evaluated using the application's heading-analysis rules.
-- **Image alt attributes:** Evaluated using alt-attribute coverage. Empty alt values are counted as present attributes because they may be appropriate for decorative images.
+- **Image alt attributes:** Measures alt-attribute coverage. Empty alt attributes are counted as present because they can be correct for decorative images. The presence of an attribute does not guarantee that its text is meaningful.
 - **Structured data:** Evaluated by detecting JSON-LD structured data.
 
 The additional metric thresholds and scoring rules are implemented in the analyzer and scoring modules.
@@ -184,33 +184,33 @@ ai-marketing-intelligence-assistant/
 
 ```text
 User enters website URL
-          |
-          v
-     FastAPI API
-          |
-          v
-    URL validation
-          |
-          v
-   Website crawler
-          |
-          v
-    HTML extraction
-          |
-          v
-     SEO analyzers
-          |
-          v
-   Deterministic scoring
-          |
-          v
-  AI recommendations
-          |
-          v
- Structured audit response
-          |
-          v
-    Streamlit results
+         |
+         v
+    FastAPI API
+         |
+         v
+   URL validation
+         |
+         v
+  Website crawler
+         |
+         v
+   HTML extraction
+         |
+         v
+    SEO analyzers
+         |
+         v
+  Deterministic scoring
+         |
+         v
+ AI recommendations
+         |
+         v
+Structured audit response
+         |
+         v
+   Streamlit results
 ```
 
 ## 9. Installation and Setup
@@ -421,6 +421,7 @@ Potential improvements include:
 ---
 
 **Built as an engineering assignment demonstrating web crawling, technical SEO analysis, deterministic scoring, API development, automated testing, and responsible AI integration.**
+
 ## Demo Video
 
 Watch the complete project demonstration:
@@ -428,6 +429,7 @@ Watch the complete project demonstration:
 ▶️ **[Watch AI Marketing Intelligence Assistant Demo](https://drive.google.com/file/d/1zFd7sMCiD4GpA5trSZducmmDRsew3tT1/view?usp=drive_link)**
 
 The demo covers:
+
 - Website URL submission and crawling.
 - Analysis of five technical SEO metrics.
 - Deterministic SEO score calculation.
