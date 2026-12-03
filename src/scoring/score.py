@@ -99,14 +99,22 @@ def score_website(crawl_result: dict) -> dict:
         for link in page.get("broken_links", []):
             status_code = link.get("status_code")
 
-            if (
+            # Network/DNS and other unresolved checking errors
+            if status_code is None:
+                link_check_errors.append(link)
+
+            # Confirmed HTTP errors and explicitly failed redirects
+            elif (
                 isinstance(status_code, int)
-                and 400 <= status_code <= 599
+                and (
+                    400 <= status_code <= 599
+                    or (
+                        300 <= status_code <= 399
+                        and link.get("is_broken") is True
+                    )
+                )
             ):
                 confirmed_broken.append(link)
-
-            elif status_code is None:
-                link_check_errors.append(link)
 
     if page_count == 0:
         link_points = 0
@@ -129,8 +137,9 @@ def score_website(crawl_result: dict) -> dict:
             "broken_link_count": len(confirmed_broken),
             "link_check_error_count": len(link_check_errors),
             "description": (
-                "Confirmed broken links are HTTP 4xx/5xx responses. "
-                "Link-check errors are reported separately."
+                "Confirmed broken links include HTTP 4xx/5xx responses "
+                "and redirects explicitly marked as failed. "
+                "Network and link-check errors are reported separately."
             ),
         },
     )

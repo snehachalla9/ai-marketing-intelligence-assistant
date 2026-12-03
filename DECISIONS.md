@@ -1,75 +1,64 @@
-# Decisions
+# Engineering Decisions
 
 ## 1. Assumptions
 
-- The application audits publicly accessible websites using HTTP or HTTPS.
+- The application audits publicly accessible HTTP/HTTPS websites.
 - Each audit crawls a maximum of 10 pages by default to control execution time and resource usage.
 - Only internal links are checked for broken-link status.
-- A confirmed broken link is an internal link returning HTTP 4xx or 5xx. Link-check errors are reported separately.
-- Title lengths of 30–60 characters and meta-description lengths of 70–160 characters are used as evaluation thresholds.
-- The crawler respects robots.txt restrictions.
-- Python calculates all SEO metrics and scores. The LLM generates recommendations only.
+- The crawler uses breadth-first search and respects `robots.txt`.
+- Title lengths of 30–60 characters and meta-description lengths of 70–160 characters are evaluation thresholds, not universal SEO rules.
+- The application uses HTTP fetching and HTML parsing; JavaScript-rendered content may not be detected.
+- Python performs SEO analysis and scoring. The LLM generates recommendations only.
 
-## 2. Important Design Choices
+## 2. Key Design Decisions
 
-**1. Deterministic scoring**
+**Deterministic scoring:** Python calculates metric values and the overall score instead of asking an LLM. This makes results reproducible, independently testable, and easier to verify.
 
-I implemented SEO scoring in Python rather than asking an LLM to calculate metric values.
+**Safe, bounded crawling:** URL validation, public-IP checks, redirect validation, timeouts, response-size limits, `robots.txt` handling, and a page limit help reduce unsafe requests and excessive crawling.
 
-Reason: Deterministic calculations are reproducible, independently testable, and easier to verify.
+**AI recommendations with fallback:** Groq generates prioritized recommendations from audit findings. If the API is unavailable or generation fails, fallback recommendations keep the audit usable.
 
-**2. Limited and safe crawling**
+**HTTP fetching instead of browser automation:** HTTP requests and HTML parsing keep the application lightweight. The trade-off is that dynamically rendered content may be missed.
 
-I implemented URL validation, public-IP checks, redirect validation, timeouts, response-size limits, robots.txt handling, and a page limit.
+## 3. Additional SEO Metrics
 
-Reason: These controls help prevent unsafe requests and keep crawling bounded.
+The assignment required three additional metrics beyond metadata and broken links.
 
-**3. AI recommendations with fallback**
-
-Groq generates prioritized recommendations from audit findings. If the API is unavailable or generation fails, the application uses fallback recommendations.
-
-Reason: The core audit should remain useful even when an external AI service is unavailable.
-
-## 3. Selection of Additional Metrics
-
-The assignment required three metrics in addition to metadata and broken links.
-
-| Metric | Business value | Measurement |
+| Metric | Reason | Measurement |
 |---|---|---|
-| H1 headings | Helps communicate the main page topic | A page passes when it contains exactly one non-empty H1 |
-| Image alt attributes | Supports accessibility and image context | Measures the percentage of images containing an alt attribute; empty values are counted as present because they may be intentional for decorative images |
-| Structured data | Helps search engines interpret page information | Checks for JSON-LD scripts containing valid JSON objects or arrays; this is not full Schema.org validation |
+| H1 headings | Represents the main page topic | Passes when exactly one non-empty H1 is present |
+| Image alt attributes | Supports accessibility and image context | Measures images containing an alt attribute; empty values can be appropriate for decorative images |
+| JSON-LD structured data | Provides machine-readable page information | Checks JSON-LD scripts for valid JSON objects or arrays, not full Schema.org validity |
 
-I selected these metrics to cover page structure, accessibility, and machine-readable content.
+## 4. Scoring Decisions
 
-## 4. Ambiguities and Resolutions
+The total score is out of 100.
 
-- **Choice of additional metrics:** The brief did not prescribe the remaining three, so I selected H1 headings, image alt attributes, and JSON-LD structured data.
-- **Crawl scope:** The brief did not specify a page limit, so I selected 10 pages by default.
-- **Broken-link definition:** I interpreted broken links as internal HTTP 4xx/5xx responses. Network and link-check errors are kept separate from confirmed HTTP failures.
-- **Crawl order:** I used breadth-first crawling to visit discovered internal pages until the page limit is reached.
-- **JavaScript-rendered content:** I chose HTTP fetching and HTML parsing instead of browser automation. Dynamically rendered content may therefore be missed.
-- **Decorative images:** Empty alt attributes can be valid for decorative images. The analyzer counts attribute presence, not whether every alt value is semantically appropriate.
+| Metric | Weight | Reason |
+|---|---:|---|
+| Metadata | 25 | Search-result descriptions |
+| Broken internal links | 25 | Navigation and crawl accessibility |
+| H1 headings | 15 | Content structure |
+| Image alt attributes | 15 | Accessibility and image context |
+| Structured data | 20 | Machine-readable information |
+| **Total** | **100** | |
 
-## 5. Scoring Decision
+- Metadata points are proportional to passed title and description checks.
+- H1 and structured-data points are proportional to the number of pages passing their checks.
+- Image points are based on alt-attribute coverage. Attribute presence does not guarantee descriptive quality.
+- Confirmed HTTP 4xx/5xx failures and redirects explicitly marked as failed result in zero broken-link points.
+- Network and DNS errors are reported separately and prevent full credit until they can be checked successfully.
 
-The score is out of 100, using these weights:
+## 5. Ambiguities and Resolutions
 
-| Metric | Weight |
-|---|---:|
-| Metadata | 25 |
-| Broken internal links | 25 |
-| H1 headings | 15 |
-| Image alt attributes | 15 |
-| Structured data | 20 |
+- **Additional metrics:** I selected H1, image alt attributes, and JSON-LD because the brief did not prescribe the remaining metrics.
+- **Crawl size:** I selected 10 pages as the default to balance coverage and execution time.
+- **Broken-link scope:** I limited checking to internal links to focus on the audited website.
+- **Decorative images:** Empty alt attributes can be appropriate for decorative images, so attribute presence and descriptive quality are treated separately.
+- **Structured data:** I check JSON validity rather than claiming complete Schema.org validation.
 
-The scoring module calculates each metric from analyzer results and adds the earned points.
+## 6. Decisions to Revisit
 
-Broken-link scoring is strict: confirmed broken links result in zero points for that metric. Unresolved link-check errors also prevent full credit and are reported separately. This reflects the assignment's zero-broken-links target, although proportional scoring could be considered in a future version.
-
-## 6. Three Decisions I Would Revisit
-
-1. **Crawl limit:** Support larger configurable crawl limits while controlling resource usage.
-2. **Scoring model:** Revisit metric weights, strict broken-link scoring, and how non-applicable metrics should be handled.
-3. **Crawl performance:** Explore concurrency, caching, and retry strategies without weakening URL safety or crawl limits.
-
+1. **Crawl coverage:** Support configurable page limits and evaluate larger websites.
+2. **Scoring:** Revisit metric weights, strict broken-link scoring, and handling of metrics that do not apply.
+3. **Performance:** Add shared link-result caching and optimize repeated checks without weakening URL safety.
