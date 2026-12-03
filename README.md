@@ -421,3 +421,16 @@ Potential improvements include:
 ---
 
 **Built as an engineering assignment demonstrating web crawling, technical SEO analysis, deterministic scoring, API development, automated testing, and responsible AI integration.**
+## Demo Video
+
+Watch the complete project demonstration:
+
+▶️ **[Watch AI Marketing Intelligence Assistant Demo](https://drive.google.com/file/d/1zFd7sMCiD4GpA5trSZducmmDRsew3tT1/view?usp=drive_link)**
+
+The demo covers:
+- Website URL submission and crawling.
+- Analysis of five technical SEO metrics.
+- Deterministic SEO score calculation.
+- Page-level audit findings.
+- AI-powered prioritized recommendations.
+- FastAPI backend and application workflow.
