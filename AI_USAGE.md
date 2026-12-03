@@ -4,60 +4,61 @@
 
 I used two AI tools during this project:
 
-- **ChatGPT:** Assignment understanding, architecture planning, Python debugging, test-case suggestions, code review, and documentation improvement.
-- **Groq API:** Generating short, prioritized SEO recommendations inside the application.
+- **ChatGPT:** Helped me understand the assignment, plan the architecture, debug Python code, identify edge cases, suggest test cases, review implementation, and improve documentation.
+- **Groq API:** Used within the application to generate short, prioritized SEO recommendations from audit findings.
 
-AI tools supported development, but I reviewed and verified the resulting implementation.
+AI supported my development process, but I reviewed and tested the implementation rather than blindly accepting generated output.
 
 ## 2. How AI Is Used in the Application
 
-The application separates measurement from recommendation generation:
+The application separates objective SEO measurement from AI-generated recommendations.
 
 1. The crawler fetches website pages.
-2. Python analyzers extract metadata, links, headings, image attributes, and structured data.
-3. The Python scoring module calculates the five metric scores and overall SEO score.
+2. Python analyzers extract metadata, internal links, headings, image alt attributes, and structured data.
+3. Python calculates individual metric scores and the overall SEO score using predefined weights.
 4. Groq receives audit findings and generates prioritized recommendations.
-5. Fallback recommendations are used if AI generation is unavailable or fails.
+5. If AI generation fails, the application uses fallback recommendations.
 
-**Important:** The LLM does not calculate or modify SEO metric values or the overall score.
+**Important design decision:** The LLM does not calculate, modify, or determine the SEO scores. Scoring remains deterministic and independent of AI availability.
 
 ## 3. Two Cases Where AI Was Wrong or Less Useful
 
-### Case 1: Recommendations About Unmeasured Factors
+### Case 1: Suggestions Not Supported by Measured Findings
 
-During testing, AI recommendations included viewport and canonical-tag suggestions even though these factors were not measured by the crawler.
+During testing, AI generated suggestions about viewport and canonical tags, although these were not among the metrics measured by my crawler.
 
-**How I noticed:** I compared the recommendations with the actual metrics and findings returned by the application.
+**How I identified it:** I compared the generated recommendations against the actual audit metrics and findings.
 
-**Lesson:** AI recommendations must be grounded in measured application data. I learned not to accept generated suggestions without verification.
+**What I learned:** AI-generated suggestions should not automatically be treated as verified audit results. Recommendations need to be checked against the application's measured data.
 
 ### Case 2: Recommendations Were Too Generic
 
-When the recommendation process used aggregated audit results, the AI did not always identify the specific pages that needed attention.
+When recommendations were generated from aggregated audit results, they did not always identify the specific pages requiring attention.
 
-**How I noticed:** I compared the generated recommendations with individual page-level audit results.
+**How I identified it:** I compared the generated recommendations with the individual page-level findings.
 
-**Lesson:** Page-level findings provide more useful context. I would improve the recommendation prompt by supplying important affected URLs and their measured SEO issues.
+**What I would improve:** Include relevant affected URLs and their corresponding findings in the recommendation input so that the output becomes more specific and actionable.
 
-## 4. Work I Verified Manually
+## 4. What I Implemented and Verified Manually
 
-I manually:
+I was responsible for implementing and verifying the core application logic, including:
 
-- Reviewed crawler output and extracted SEO findings.
-- Checked scoring formulas and metric weights.
-- Compared individual metric points with the final overall score.
-- Examined test failures and verified fixes.
-- Checked API responses and invalid-request behavior.
-- Verified that Python performs measurement and scoring independently of the LLM.
+- Website crawling and SEO analysis.
+- Metric calculations and weighted scoring.
+- Handling of HTTP errors and incomplete audit results.
+- API integration and application workflow.
+- Reviewing test failures and verifying fixes.
 
-I did this because correctness and reproducibility are more important than convincing AI-generated output.
+I also manually checked scoring calculations, API responses, and whether the final score remained independent of Groq's output.
+
+These checks helped me ensure that the application's results were based on measurable findings rather than generated explanations.
 
 ## 5. What I Would Improve With One More Day
 
-- Improve recommendations using relevant page-level findings.
-- Add more tests for duplicate internal links and HTTP error responses.
-- Improve handling of inaccessible websites and incomplete crawls.
-- Evaluate the application against more product websites.
-- Improve report clarity and recommendation prioritization.
+- Provide page-level context to improve recommendation quality.
+- Add more tests for duplicate internal links and redirect/error handling.
+- Improve reporting for inaccessible websites and incomplete crawls.
+- Evaluate the application against additional product websites.
+- Improve recommendation prioritization and report readability.
 
-**My approach:** Use AI to accelerate development and communicate findings, but rely on application logic, tests, and manual verification for correctness.
+**My approach:** I used AI as a development assistant and recommendation generator, while keeping core analysis, scoring, testing, and verification under my control.
