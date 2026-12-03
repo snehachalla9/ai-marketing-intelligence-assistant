@@ -1,4 +1,4 @@
-# Engineering Decisions
+# Decisions
 
 ## 1. Assumptions
 
